@@ -1,0 +1,136 @@
+body {
+  font-family: "Inter", sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Manrope", sans-serif;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
+/* nav-link için */
+.nav-link {
+  padding: 0.5rem 0.75rem;
+  font-weight: 500; /* font-medium yerine */
+  color: #6b7280; /* text-slate-500 yerine */
+  transition: all 0.2s;
+}
+
+.nav-link.active {
+  font-weight: 600; /* font-semibold yerine */
+  border-bottom: 2px solid #002045; /* border-b -> border-bottom */
+  color: #002045;
+}
+
+/* icon-btn */
+.icon-btn {
+  padding: 0.5rem;
+  border-radius: 9999px;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* side-nav */
+.side-nav {
+  width: 16rem;
+  background: #f1f4f6;
+  padding-top: 1.5rem;
+  position: fixed;
+  left: 0;
+  top: 4rem;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* side-link */
+.side-link {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  color: #6b7280; /* text-slate-400 benzeri */
+  border-radius: 0.5rem;
+  transition: all 0.2s;
+}
+
+.side-link.active {
+  background: #fff;
+  border-left: 4px solid #002045;
+  color: #002045;
+}
+
+/* new-btn */
+.new-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(to bottom right, #002045, #1a365d);
+  color: white;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  font-weight: 600; /* font-semibold */
+}
+
+/* input-field */
+.input-field {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #d1d5db;
+}
+
+/* submit-btn */
+.submit-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(to bottom right, #002045, #1a365d);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700; /* font-bold */
+
+  /* status için */
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-indicator .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+  }
+
+  .status-expired .dot {
+    background-color: #ba1a1a; /* kırmızı */
+  }
+
+  .status-expiring-soon .dot {
+    background-color: #ff9800; /* turuncu */
+  }
+
+  .status-healthy .dot {
+    background-color: #4caf50; /* yeşil */
+  }
+
+  .status-text {
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+}

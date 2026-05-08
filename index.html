@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naturwin Tarım | Sipariş ve Ürün Portalı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: { light: "#4ade80", DEFAULT: "#16a34a", dark: "#15803d" },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-gray-50 font-sans text-gray-800 h-screen flex overflow-hidden"
+  >
+    <div id="app" class="flex w-full h-full">
+      <div
+        v-if="!isLoggedIn"
+        class="w-full h-full flex items-center justify-center relative px-4"
+      >
+        <div class="absolute inset-0 z-0">
+          <img
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1920&auto=format&fit=crop"
+            class="w-full h-full object-cover"
+            alt="Naturwin Arka Plan"
+          />
+          <div
+            class="absolute inset-0 bg-brand-dark/30 mix-blend-multiply"
+          ></div>
+          <div class="absolute inset-0 bg-black/40"></div>
+        </div>
+
+        <div
+          class="relative z-10 bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl w-full max-w-md border border-white/20"
+        >
+          <div class="text-center mb-8">
+            <div
+              class="w-16 h-16 bg-brand-light/20 text-brand rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-sm border border-brand/10"
+            >
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <h1 class="text-3xl font-black text-brand tracking-tight">
+              NATURWİN
+            </h1>
+            <p class="text-gray-500 mt-2 font-medium">
+              Sipariş Yönetim Portalı
+            </p>
+          </div>
+
+          <form @submit.prevent="handleLogin" class="space-y-5">
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1"
+                >Kullanıcı Adı</label
+              >
+              <div class="relative">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                >
+                  <i class="fa-solid fa-user text-gray-400"></i>
+                </div>
+                <input
+                  v-model="loginForm.username"
+                  type="text"
+                  required
+                  placeholder="Kullanıcı adınızı girin"
+                  class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-all font-medium bg-white/80"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1"
+                >Şifre</label
+              >
+              <div class="relative">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                >
+                  <i class="fa-solid fa-lock text-gray-400"></i>
+                </div>
+                <input
+                  v-model="loginForm.password"
+                  type="password"
+                  required
+                  placeholder="Şifrenizi girin"
+                  class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-all font-medium bg-white/80"
+                />
+              </div>
+            </div>
+
+            <div
+              v-if="loginError"
+              class="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold flex items-center gap-2 border border-red-100"
+            >
+              <i class="fa-solid fa-circle-exclamation"></i>
+              Kullanıcı adı veya şifre hatalı!
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-brand text-white py-3 rounded-xl font-bold text-lg hover:bg-brand-dark transition-all shadow-lg hover:shadow-brand/30 flex justify-center items-center gap-2 cursor-pointer active:scale-[0.98]"
+            >
+              <i class="fa-solid fa-right-to-bracket"></i> Sisteme Giriş Yap
+            </button>
+          </form>
+        </div>
+      </div>
+      <template v-if="isLoggedIn">
+        <aside
+          class="w-64 bg-white border-r border-gray-200 flex flex-col z-20 shrink-0 hidden md:flex"
+        >
+          <div class="p-6 border-b border-gray-100 text-center">
+            <h1 class="text-2xl font-black text-brand tracking-tight">
+              NATURWİN
+            </h1>
+            <p class="text-xs text-gray-500 font-medium mt-1">
+              Sipariş Yönetimi
+            </p>
+          </div>
+          <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <button
+              @click="activeTab = 'newOrder'"
+              :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all', activeTab === 'newOrder' ? 'bg-brand text-white shadow-md' : 'text-gray-600 hover:bg-gray-100']"
+            >
+              <i class="fa-solid fa-plus-circle w-5"></i> Sipariş Oluştur
+            </button>
+            <button
+              @click="activeTab = 'history'"
+              :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all', activeTab === 'history' ? 'bg-brand text-white shadow-md' : 'text-gray-600 hover:bg-gray-100']"
+            >
+              <i class="fa-solid fa-list-check w-5"></i> Sipariş Geçmişi
+            </button>
+            <button
+              @click="activeTab = 'products'"
+              :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all', activeTab === 'products' ? 'bg-brand text-white shadow-md' : 'text-gray-600 hover:bg-gray-100']"
+            >
+              <i class="fa-solid fa-boxes-stacked w-5"></i> Ürün Listesi
+            </button>
+            <button
+              @click="activeTab = 'stocks'"
+              :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all', activeTab === 'stocks' ? 'bg-brand text-white shadow-md' : 'text-gray-600 hover:bg-gray-100']"
+            >
+              <i class="fa-solid fa-flask w-5"></i> İlaç Stokları
+            </button>
+          </nav>
+
+          <div class="p-4 border-t border-gray-100">
+            <button
+              @click="logout"
+              class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-all cursor-pointer"
+            >
+              <i class="fa-solid fa-power-off w-5"></i> Çıkış Yap
+            </button>
+          </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col h-full overflow-y-auto bg-gray-50/50">
+          <header
+            class="bg-white px-8 py-5 border-b border-gray-200 flex justify-between items-center sticky top-0 z-10"
+          >
+            <h2 class="text-xl font-bold text-gray-800">
+              <span v-if="activeTab === 'newOrder'">Yeni Sipariş Oluştur</span>
+              <span v-if="activeTab === 'history'">Geçmiş Siparişler</span>
+              <span v-if="activeTab === 'products'">Ürün Listesi Yönetimi</span>
+              <span v-if="activeTab === 'stocks'">İlaç Stok Yönetimi</span>
+            </h2>
+            <div class="md:hidden flex gap-2">
+              <button
+                @click="activeTab = 'newOrder'"
+                class="p-2 bg-gray-100 rounded text-brand"
+              >
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button
+                @click="activeTab = 'history'"
+                class="p-2 bg-gray-100 rounded text-brand"
+              >
+                <i class="fa-solid fa-list"></i>
+              </button>
+              <button
+                @click="activeTab = 'products'"
+                class="p-2 bg-gray-100 rounded text-brand"
+              >
+                <i class="fa-solid fa-box"></i>
+              </button>
+              <button
+                @click="activeTab = 'stocks'"
+                class="p-2 bg-gray-100 rounded text-brand"
+              >
+                <i class="fa-solid fa-flask"></i>
+              </button>
+              <button
+                @click="logout"
+                class="p-2 bg-red-100 rounded text-red-600 ml-2"
+              >
+                <i class="fa-solid fa-power-off"></i>
+              </button>
+            </div>
+          </header>
+
+          <div class="p-4 md:p-8 w-full max-w-7xl mx-auto space-y-6">
+            <div v-if="activeTab === 'newOrder'" class="space-y-6">
+              <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"
+              >
+                <div class="mb-6 pb-6 border-b border-gray-100">
+                  <label class="block text-sm font-bold text-gray-700 mb-2"
+                    >Bayi Adı (Listeden Seç veya Yeni Yaz)</label
+                  >
+                  <input
+                    type="text"
+                    v-model="selectedDealer"
+                    list="dealersList"
+                    placeholder="Örn: İç Anadolu Tarım..."
+                    class="w-full md:w-1/2 border border-gray-300 rounded-xl p-3 text-lg focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-all"
+                  />
+                  <datalist id="dealersList">
+                    <option
+                      v-for="dealer in dealers"
+                      :key="dealer"
+                      :value="dealer"
+                    ></option>
+                  </datalist>
+                </div>
+
+                <form
+                  @submit.prevent="addToCart"
+                  class="grid grid-cols-1 md:grid-cols-4 gap-5"
+                >
+                  <div class="md:col-span-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-2"
+                      >Ürün veya İlaç Seçimi</label
+                    >
+                    <input
+                      type="text"
+                      v-model="productSearchText"
+                      @input="matchProduct"
+                      list="productDatalist"
+                      required
+                      autocomplete="off"
+                      placeholder="Listeden seçin veya aramak için yazın..."
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none bg-white text-lg"
+                    />
+                    <datalist id="productDatalist">
+                      <option
+                        v-for="item in combinedCatalog"
+                        :key="item.id"
+                        :value="item.name + ' - ' + item.packaging + (item.itemSource === 'stock' ? ' (İlaç)' : '')"
+                      ></option>
+                    </datalist>
+
+                    <div
+                      v-if="selectedProductObj && selectedProductObj.itemSource === 'product'"
+                      class="text-sm text-brand-dark font-bold mt-2 flex items-center gap-4 bg-brand/5 p-2 rounded-lg border border-brand/10 inline-flex"
+                    >
+                      <span
+                        ><i class="fa-solid fa-box text-brand mr-1"></i> 1 Koli
+                        = {{ selectedProductObj.itemsPerBox }} Adet</span
+                      >
+                      <span class="text-gray-300">|</span>
+                      <span
+                        ><i class="fa-solid fa-pallet text-brand mr-1"></i> 1
+                        Palet = {{ selectedProductObj.itemsPerPallet }}
+                        Adet</span
+                      >
+                    </div>
+
+                    <div
+                      v-if="selectedProductObj && selectedProductObj.itemSource === 'stock'"
+                      class="text-sm text-orange-600 font-bold mt-2 flex items-center gap-4 bg-orange-50 p-2 rounded-lg border border-orange-100 inline-flex"
+                    >
+                      <span
+                        ><i class="fa-solid fa-flask text-orange-500 mr-1"></i>
+                        Güncel Stok: {{ selectedProductObj.quantity }}
+                        Adet</span
+                      >
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2"
+                      >Miktar</label
+                    >
+                    <input
+                      v-model.number="cartItem.quantity"
+                      type="number"
+                      required
+                      min="1"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none text-lg"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2"
+                      >Birim</label
+                    >
+                    <select
+                      v-model="cartItem.unit"
+                      required
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none bg-white text-lg"
+                    >
+                      <option value="Adet">Adet</option>
+                      <option value="Koli">Koli</option>
+                      <option value="Palet">Palet</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2"
+                      >Birim Fiyat (₺)</label
+                    >
+                    <input
+                      v-model.number="cartItem.price"
+                      type="number"
+                      required
+                      min="0"
+                      step="0.01"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none text-lg"
+                    />
+                  </div>
+
+                  <div class="flex items-end">
+                    <button
+                      type="submit"
+                      class="w-full bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 py-3 rounded-xl font-bold text-lg transition-colors cursor-pointer"
+                    >
+                      <i class="fa-solid fa-arrow-down"></i> Sepete At
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div
+                v-if="currentCart.length > 0"
+                class="bg-white rounded-2xl shadow-sm border border-brand/20 overflow-hidden"
+              >
+                <div
+                  class="bg-brand/5 p-4 border-b border-brand/10 flex justify-between items-center"
+                >
+                  <h3 class="font-bold text-brand-dark text-lg">
+                    <i class="fa-solid fa-basket-shopping mr-2"></i> Eklenen
+                    Ürünler
+                  </h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead
+                      class="bg-gray-50 text-gray-500 text-sm border-b border-gray-200"
+                    >
+                      <tr>
+                        <th class="p-4 font-semibold">Ürün / İlaç</th>
+                        <th class="p-4 font-semibold">Miktar & Çarpan</th>
+                        <th class="p-4 font-semibold">Birim Fiyat</th>
+                        <th class="p-4 font-semibold text-center">Sil</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                      <tr
+                        v-for="item in currentCart"
+                        :key="item.cartId"
+                        class="hover:bg-gray-50"
+                      >
+                        <td class="p-4 font-bold text-gray-800">
+                          <i
+                            :class="item.itemSource === 'stock' ? 'fa-solid fa-flask text-orange-500' : 'fa-solid fa-box text-brand'"
+                            class="mr-2"
+                          ></i>
+                          {{ item.productName }}
+                        </td>
+                        <td class="p-4">
+                          <span
+                            class="bg-gray-100 px-3 py-1 rounded-lg font-bold border border-gray-200 inline-block"
+                            >{{ item.quantity }} {{ item.unit }}</span
+                          >
+                          <div
+                            v-if="item.unit !== 'Adet' && item.itemSource === 'product'"
+                            class="text-xs text-brand font-bold mt-1 ml-1"
+                          >
+                            (Toplam: {{ item.totalCalculatedItems }} Adet)
+                          </div>
+                        </td>
+                        <td class="p-4 text-gray-600">
+                          ₺{{ item.price.toLocaleString('tr-TR',
+                          {minimumFractionDigits: 2}) }}
+                        </td>
+                        <td class="p-4 text-center">
+                          <button
+                            type="button"
+                            @click="removeFromCart(item.cartId)"
+                            class="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded-lg transition-colors cursor-pointer border border-red-100"
+                          >
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="p-6 bg-gray-50 border-t border-gray-100 flex justify-end"
+                >
+                  <button
+                    type="button"
+                    @click="completeOrder"
+                    class="bg-brand text-white py-4 px-8 rounded-xl hover:bg-brand-dark font-black text-lg shadow-lg transition-transform active:scale-95 flex items-center gap-2 cursor-pointer"
+                  >
+                    <i class="fa-solid fa-check"></i> SİPARİŞİ ONAYLA VE KAYDET
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-if="activeTab === 'history'"
+              class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+            >
+              <div class="overflow-x-auto p-4">
+                <table class="w-full text-left border-collapse">
+                  <thead
+                    class="text-gray-400 text-sm uppercase tracking-wider border-b border-gray-200"
+                  >
+                    <tr>
+                      <th class="p-4 font-semibold">Bayi Bilgisi & Tarih</th>
+                      <th class="p-4 font-semibold">Sipariş Detayı</th>
+                      <th class="p-4 font-semibold">Durum</th>
+                      <th class="p-4 font-semibold text-center">İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    <tr
+                      v-for="order in sortedOrders"
+                      :key="order.id"
+                      class="hover:bg-gray-50/50 transition-colors"
+                    >
+                      <td class="p-4 align-top">
+                        <div class="font-black text-gray-800 text-lg mb-1">
+                          {{ order.dealer }}
+                        </div>
+                        <div class="text-sm text-gray-500 font-medium">
+                          <i
+                            class="fa-regular fa-calendar text-gray-400 mr-1"
+                          ></i>
+                          {{ order.date }}
+                        </div>
+                      </td>
+                      <td class="p-4">
+                        <div
+                          v-for="item in order.items"
+                          :key="item.cartId"
+                          class="py-2 border-b border-gray-50 last:border-0"
+                        >
+                          <div
+                            class="text-gray-800 font-bold flex items-center gap-2"
+                          >
+                            <div
+                              class="w-2 h-2 rounded-full"
+                              :class="item.itemSource === 'stock' ? 'bg-orange-500' : 'bg-brand'"
+                            ></div>
+                            {{ item.productName }}
+                          </div>
+                          <div
+                            class="ml-4 mt-1 text-sm text-gray-600 flex items-center gap-2"
+                          >
+                            <span
+                              class="bg-gray-100 px-2 py-0.5 rounded font-bold text-gray-900 border border-gray-200"
+                              >{{ item.quantity }} {{ item.unit }}</span
+                            >
+                            <span
+                              >(Birim Fiyat: ₺{{
+                              item.price.toLocaleString('tr-TR',
+                              {minimumFractionDigits: 2}) }})</span
+                            >
+                            <span
+                              v-if="item.unit !== 'Adet' && item.itemSource === 'product'"
+                              class="text-xs text-brand font-bold ml-2"
+                              >(Toplam {{ item.totalCalculatedItems }}
+                              Adet)</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="p-4 align-top">
+                        <select
+                          v-model="order.status"
+                          @change="saveData"
+                          class="border border-gray-300 rounded-lg p-2 text-sm font-bold focus:border-brand bg-white cursor-pointer outline-none"
+                          :class="order.status === 'Teslim Edildi' ? 'text-green-700 border-green-300 bg-green-50' : 'text-orange-600'"
+                        >
+                          <option value="Hazırlanıyor">Hazırlanıyor</option>
+                          <option value="Teslim Edildi">Teslim Edildi</option>
+                          <option value="İptal">İptal Edildi</option>
+                        </select>
+                      </td>
+                      <td class="p-4 align-top text-center">
+                        <button
+                          type="button"
+                          @click="deleteOrder(order.id)"
+                          class="text-red-500 hover:text-white hover:bg-red-500 border border-red-200 font-medium px-3 py-2 rounded-lg transition-colors cursor-pointer mt-1"
+                        >
+                          Sil
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="orders.length === 0">
+                      <td
+                        colspan="4"
+                        class="text-center py-12 text-gray-400 font-medium text-lg"
+                      >
+                        Henüz sipariş kaydı bulunmuyor.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div v-if="activeTab === 'products'" class="space-y-8">
+              <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"
+              >
+                <h3 class="font-bold text-gray-800 text-lg mb-4">
+                  Yeni Ürün Ekle
+                </h3>
+                <form
+                  @submit.prevent="addProduct"
+                  class="grid grid-cols-1 md:grid-cols-6 gap-4"
+                >
+                  <div class="md:col-span-2">
+                    <input
+                      v-model.trim="newProduct.name"
+                      type="text"
+                      placeholder="Ürün Adı (Örn: Micro Granura)"
+                      required
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium"
+                    />
+                  </div>
+                  <div>
+                    <select
+                      v-model="newProduct.packaging"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium bg-white"
+                    >
+                      <option value="1 Litre">1 Litre</option>
+                      <option value="5 Litre">5 Litre</option>
+                      <option value="20 Litre">20 Litre</option>
+                      <option value="1 Kg">1 Kg</option>
+                      <option value="25 Kg">25 Kg</option>
+                    </select>
+                  </div>
+                  <div>
+                    <input
+                      v-model.number="newProduct.itemsPerBox"
+                      type="number"
+                      placeholder="Koli İçi Adet"
+                      required
+                      min="1"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium"
+                      title="1 Kolide Kaç Adet Var?"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      v-model.number="newProduct.itemsPerPallet"
+                      type="number"
+                      placeholder="Palet İçi Adet"
+                      required
+                      min="1"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium"
+                      title="1 Palette Kaç Adet Var?"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    class="bg-gray-800 text-white p-3 rounded-xl hover:bg-black font-bold whitespace-nowrap transition-colors cursor-pointer shadow-md w-full"
+                  >
+                    Listeye Ekle
+                  </button>
+                </form>
+              </div>
+
+              <div
+                class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-4"
+              >
+                <table class="w-full text-left border-collapse">
+                  <thead
+                    class="text-gray-400 text-sm uppercase tracking-wider border-b border-gray-200"
+                  >
+                    <tr>
+                      <th class="p-4 font-semibold">Ürün Adı</th>
+                      <th class="p-4 font-semibold">Ambalaj Tipi</th>
+                      <th class="p-4 font-semibold">Birim Çarpanları</th>
+                      <th class="p-4 font-semibold text-center">İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    <tr
+                      v-for="product in products"
+                      :key="product.id"
+                      class="hover:bg-gray-50 transition-colors"
+                    >
+                      <td class="p-4 font-bold text-gray-800 text-lg">
+                        {{ product.name }}
+                      </td>
+                      <td class="p-4 text-gray-600 font-medium">
+                        <span
+                          class="bg-gray-100 border border-gray-200 px-3 py-1 rounded-lg"
+                          >{{ product.packaging }}</span
+                        >
+                      </td>
+                      <td class="p-4 text-gray-700">
+                        <div
+                          class="text-sm bg-brand/5 inline-block px-3 py-1 rounded border border-brand/10 mb-1"
+                        >
+                          <i class="fa-solid fa-box text-brand mr-1"></i> 1 Koli
+                          =
+                          <b class="text-brand-dark"
+                            >{{ product.itemsPerBox }}</b
+                          >
+                          Adet
+                        </div>
+                        <br />
+                        <div
+                          class="text-sm bg-brand/5 inline-block px-3 py-1 rounded border border-brand/10"
+                        >
+                          <i class="fa-solid fa-pallet text-brand mr-1"></i> 1
+                          Palet =
+                          <b class="text-brand-dark"
+                            >{{ product.itemsPerPallet }}</b
+                          >
+                          Adet
+                        </div>
+                      </td>
+                      <td class="p-4 text-center">
+                        <button
+                          type="button"
+                          @click="deleteProduct(product.id)"
+                          class="text-red-500 hover:text-white hover:bg-red-500 border border-red-200 font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
+                        >
+                          Sil
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="products.length === 0">
+                      <td
+                        colspan="4"
+                        class="text-center py-8 text-gray-400 font-medium"
+                      >
+                        Listede hiç ürün yok.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div v-if="activeTab === 'stocks'" class="space-y-8">
+              <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"
+              >
+                <h3 class="font-bold text-gray-800 text-lg mb-4">
+                  Yeni Stok Kaydı
+                </h3>
+                <form
+                  @submit.prevent="addStock"
+                  class="grid grid-cols-1 md:grid-cols-6 gap-4"
+                >
+                  <div class="md:col-span-2">
+                    <input
+                      v-model.trim="newStock.name"
+                      type="text"
+                      placeholder="İlaç Adı"
+                      required
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium"
+                    />
+                  </div>
+                  <div>
+                    <select
+                      v-model="newStock.type"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium bg-white"
+                    >
+                      <option value="Herbisit">Herbisit</option>
+                      <option value="Fungisit">Fungisit</option>
+                      <option value="İnsektisit">İnsektisit</option>
+                    </select>
+                  </div>
+                  <div>
+                    <select
+                      v-model="newStock.packaging"
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium bg-white"
+                    >
+                      <option value="100cc">100cc</option>
+                      <option value="250cc">250cc</option>
+                      <option value="500cc">500cc</option>
+                      <option value="1L">1L</option>
+                      <option value="5L">5L</option>
+                      <option value="20L">20L</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      class="block text-[10px] text-gray-400 font-bold uppercase ml-1 -mt-5 absolute pt-1"
+                      >Son Kul. Tar.</label
+                    >
+                    <input
+                      v-model="newStock.expiryDate"
+                      type="date"
+                      required
+                      class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-brand outline-none font-medium"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    class="bg-gray-800 text-white p-3 rounded-xl hover:bg-black font-bold whitespace-nowrap transition-colors cursor-pointer shadow-md w-full"
+                  >
+                    Stok Ekle
+                  </button>
+                </form>
+              </div>
+
+              <div
+                class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-4"
+              >
+                <table class="w-full text-left border-collapse">
+                  <thead
+                    class="text-gray-400 text-sm uppercase tracking-wider border-b border-gray-200"
+                  >
+                    <tr>
+                      <th class="p-4 font-semibold">İlaç Adı</th>
+                      <th class="p-4 font-semibold">Çeşit</th>
+                      <th class="p-4 font-semibold">Ambalaj</th>
+                      <th class="p-4 font-semibold text-center">
+                        Son Kullanım
+                      </th>
+                      <th class="p-4 font-semibold text-center">Stok Adedi</th>
+                      <th class="p-4 font-semibold text-center">İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    <tr
+                      v-for="stock in stocks"
+                      :key="stock.id"
+                      class="hover:bg-gray-50 transition-colors"
+                    >
+                      <td class="p-4 font-bold text-gray-800 text-lg">
+                        {{ stock.name }}
+                      </td>
+                      <td class="p-4">
+                        <span
+                          class="px-3 py-1 rounded-lg text-sm font-bold"
+                          :class="{
+                            'bg-red-100 text-red-700': stock.type === 'Herbisit',
+                            'bg-blue-100 text-blue-700': stock.type === 'Fungisit',
+                            'bg-orange-100 text-orange-700': stock.type === 'İnsektisit'
+                          }"
+                        >
+                          {{ stock.type }}
+                        </span>
+                      </td>
+                      <td class="p-4 text-gray-600 font-medium">
+                        <span
+                          class="bg-gray-100 border border-gray-200 px-3 py-1 rounded-lg"
+                          >{{ stock.packaging }}</span
+                        >
+                      </td>
+                      <td class="p-4 text-center font-bold text-gray-700">
+                        {{ stock.expiryDate ? new
+                        Date(stock.expiryDate).toLocaleDateString('tr-TR') : '-'
+                        }}
+                      </td>
+                      <td class="p-4 text-center">
+                        <input
+                          :value="stock.quantity"
+                          @change="updateStockQuantity(stock, $event)"
+                          type="number"
+                          min="0"
+                          class="w-20 border border-gray-300 rounded-lg p-2 text-center font-black text-lg focus:ring-2 focus:ring-brand outline-none bg-white"
+                        />
+                      </td>
+                      <td class="p-4 text-center">
+                        <button
+                          type="button"
+                          @click="deleteStock(stock.id)"
+                          class="text-red-500 hover:text-white hover:bg-red-500 border border-red-200 font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
+                        >
+                          Sil
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="stocks.length === 0">
+                      <td
+                        colspan="6"
+                        class="text-center py-8 text-gray-400 font-medium"
+                      >
+                        Stokta ilaç bulunmuyor.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </template>
+    </div>
+
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            isLoggedIn: sessionStorage.getItem("nw_logged_in") === "true",
+            loginForm: {
+              username: "",
+              password: "",
+            },
+            loginError: false,
+
+            activeTab: "newOrder",
+            dealers: [],
+            selectedDealer: "",
+            products: [],
+            orders: [],
+            currentCart: [],
+            stocks: [],
+
+            productSearchText: "",
+
+            cartItem: { productId: "", quantity: 1, unit: "Koli", price: 0 },
+
+            newProduct: {
+              name: "",
+              packaging: "20 Litre",
+              itemsPerBox: 4,
+              itemsPerPallet: 64,
+            },
+
+            newStock: {
+              name: "",
+              type: "Herbisit",
+              packaging: "1L",
+              quantity: 0,
+              expiryDate: "",
+            },
+          };
+        },
+        computed: {
+          combinedCatalog() {
+            const safeProducts = Array.isArray(this.products)
+              ? this.products
+              : [];
+            const safeStocks = Array.isArray(this.stocks) ? this.stocks : [];
+
+            const prodList = safeProducts.map((p) => ({
+              ...p,
+              itemSource: "product",
+            }));
+            const stockList = safeStocks.map((s) => ({
+              ...s,
+              itemSource: "stock",
+              itemsPerBox: 1,
+              itemsPerPallet: 1,
+            }));
+
+            return [...prodList, ...stockList];
+          },
+          selectedProductObj() {
+            if (!this.cartItem.productId) return null;
+            return this.combinedCatalog.find(
+              (p) => p.id === this.cartItem.productId,
+            );
+          },
+          sortedOrders() {
+            return [...this.orders].sort((a, b) => b.id - a.id);
+          },
+        },
+        methods: {
+          handleLogin() {
+            if (
+              this.loginForm.username === "admin" &&
+              this.loginForm.password === "123456"
+            ) {
+              this.isLoggedIn = true;
+              sessionStorage.setItem("nw_logged_in", "true");
+              this.loginError = false;
+            } else {
+              this.loginError = true;
+            }
+          },
+          logout() {
+            this.isLoggedIn = false;
+            sessionStorage.removeItem("nw_logged_in");
+            this.loginForm.username = "";
+            this.loginForm.password = "";
+            this.loginError = false;
+          },
+
+          matchProduct() {
+            const matched = this.combinedCatalog.find((item) => {
+              const fullName =
+                item.name +
+                " - " +
+                item.packaging +
+                (item.itemSource === "stock" ? " (İlaç)" : "");
+              return fullName === this.productSearchText;
+            });
+            if (matched) {
+              this.cartItem.productId = matched.id;
+            } else {
+              this.cartItem.productId = "";
+            }
+          },
+
+          updateStockQuantity(stock, event) {
+            const newVal = parseInt(event.target.value, 10);
+            const finalVal = isNaN(newVal) ? 0 : newVal;
+
+            if (finalVal === stock.quantity) return;
+
+            if (
+              confirm(
+                `"${stock.name}" ilacının stok adedini değiştirmek istediğinize emin misiniz?`,
+              )
+            ) {
+              stock.quantity = finalVal;
+              this.saveData();
+            } else {
+              event.target.value = stock.quantity;
+            }
+          },
+
+          addStock() {
+            if (this.newStock.name === "" || this.newStock.expiryDate === "")
+              return;
+            this.stocks.push({
+              id: Date.now() + Math.random(),
+              name: this.newStock.name,
+              type: this.newStock.type,
+              packaging: this.newStock.packaging,
+              expiryDate: this.newStock.expiryDate,
+              quantity: 0,
+            });
+            this.newStock.name = "";
+            this.newStock.expiryDate = "";
+            this.saveData();
+          },
+          deleteStock(stockId) {
+            if (
+              confirm(
+                "Bu ilacı stok listesinden silmek istediğinize emin misiniz?",
+              )
+            ) {
+              this.stocks = this.stocks.filter((s) => s.id !== stockId);
+              this.saveData();
+            }
+          },
+
+          addProduct() {
+            if (this.newProduct.name === "") return;
+            this.products.push({
+              id: Date.now() + Math.random(),
+              name: this.newProduct.name,
+              packaging: this.newProduct.packaging,
+              itemsPerBox: this.newProduct.itemsPerBox || 1,
+              itemsPerPallet: this.newProduct.itemsPerPallet || 1,
+            });
+            this.newProduct.name = "";
+            this.newProduct.itemsPerBox = 4;
+            this.newProduct.itemsPerPallet = 64;
+            this.saveData();
+            alert("Ürün başarıyla listeye eklendi!");
+          },
+          deleteProduct(productId) {
+            if (
+              confirm("Bu ürünü listeden silmek istediğinize emin misiniz?")
+            ) {
+              this.products = this.products.filter((p) => p.id !== productId);
+              this.saveData();
+            }
+          },
+
+          deleteOrder(orderId) {
+            if (confirm("Bu siparişi silmek istediğinize emin misiniz?")) {
+              this.orders = this.orders.filter((o) => o.id !== orderId);
+              this.saveData();
+            }
+          },
+
+          addToCart() {
+            if (!this.cartItem.productId)
+              return alert("Lütfen listeden geçerli bir ürün veya ilaç seçin.");
+            if (this.cartItem.quantity <= 0)
+              return alert("Geçerli bir miktar giriniz.");
+
+            const product = this.combinedCatalog.find(
+              (p) => p.id === this.cartItem.productId,
+            );
+
+            if (!product) return alert("Hata: Ürün bulunamadı!");
+
+            let calculatedItems = this.cartItem.quantity;
+            if (this.cartItem.unit === "Koli") {
+              calculatedItems = this.cartItem.quantity * product.itemsPerBox;
+            } else if (this.cartItem.unit === "Palet") {
+              calculatedItems = this.cartItem.quantity * product.itemsPerPallet;
+            }
+
+            this.currentCart.push({
+              cartId: Date.now() + Math.random(),
+              productId: product.id,
+              productName: product.name + " (" + product.packaging + ")",
+              quantity: this.cartItem.quantity,
+              unit: this.cartItem.unit,
+              price: this.cartItem.price,
+              itemsPerBox: product.itemsPerBox,
+              itemsPerPallet: product.itemsPerPallet,
+              totalCalculatedItems: calculatedItems,
+              itemSource: product.itemSource,
+            });
+
+            this.cartItem.quantity = 1;
+            this.cartItem.price = 0;
+            this.cartItem.productId = "";
+            this.productSearchText = "";
+          },
+          removeFromCart(cartId) {
+            this.currentCart = this.currentCart.filter(
+              (item) => item.cartId !== cartId,
+            );
+          },
+          completeOrder() {
+            if (this.currentCart.length === 0)
+              return alert("Sepette ürün yok!");
+            if (!this.selectedDealer || this.selectedDealer.trim() === "") {
+              return alert(
+                "Lütfen siparişi gireceğiniz Bayi adını yazın veya seçin.",
+              );
+            }
+
+            const dealerName = this.selectedDealer.trim();
+
+            if (!this.dealers.includes(dealerName)) {
+              this.dealers.push(dealerName);
+            }
+
+            this.currentCart.forEach((item) => {
+              if (item.itemSource === "stock") {
+                const stockItem = this.stocks.find(
+                  (s) => s.id === item.productId,
+                );
+                if (stockItem) {
+                  stockItem.quantity -= item.totalCalculatedItems;
+                }
+              }
+            });
+
+            const newOrder = {
+              id: Date.now(),
+              dealer: dealerName,
+              date: new Date().toLocaleDateString("tr-TR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              items: [...this.currentCart],
+              status: "Hazırlanıyor",
+            };
+
+            this.orders.push(newOrder);
+
+            this.currentCart = [];
+            this.selectedDealer = "";
+            this.saveData();
+
+            alert("Sipariş başarıyla kaydedildi ve stoklar güncellendi!");
+            this.activeTab = "history";
+          },
+
+          saveData() {
+            try {
+              localStorage.setItem(
+                "nw_products_v6",
+                JSON.stringify(this.products),
+              );
+              localStorage.setItem("nw_orders_v6", JSON.stringify(this.orders));
+              localStorage.setItem(
+                "nw_dealers_v6",
+                JSON.stringify(this.dealers),
+              );
+              localStorage.setItem("nw_stocks_v6", JSON.stringify(this.stocks));
+            } catch (e) {
+              console.error("Kayıt hatası:", e);
+            }
+          },
+          loadData() {
+            try {
+              const savedProducts = localStorage.getItem("nw_products_v6");
+              const savedOrders = localStorage.getItem("nw_orders_v6");
+              const savedDealers = localStorage.getItem("nw_dealers_v6");
+              const savedStocks = localStorage.getItem("nw_stocks_v6");
+
+              if (savedProducts) {
+                this.products = JSON.parse(savedProducts);
+              } else {
+                this.products = [
+                  {
+                    id: 101,
+                    name: "Micro Granura",
+                    packaging: "20 Litre",
+                    itemsPerBox: 4,
+                    itemsPerPallet: 64,
+                  },
+                ];
+              }
+
+              if (savedStocks && savedStocks !== "[]") {
+                this.stocks = JSON.parse(savedStocks);
+              } else {
+                this.stocks = [
+                  {
+                    id: 201,
+                    name: "Örnek İlaç (Herbisit)",
+                    type: "Herbisit",
+                    packaging: "1L",
+                    expiryDate: "2026-12-31",
+                    quantity: 50,
+                  },
+                ];
+              }
+
+              if (savedOrders) this.orders = JSON.parse(savedOrders);
+
+              if (savedDealers) {
+                this.dealers = JSON.parse(savedDealers);
+              } else {
+                this.dealers = [
+                  "İç Anadolu Tarım",
+                  "Ege Zirai",
+                  "Akdeniz Tarım",
+                ];
+              }
+            } catch (e) {
+              console.error("Yükleme hatası", e);
+            }
+          },
+        },
+        mounted() {
+          this.loadData();
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
